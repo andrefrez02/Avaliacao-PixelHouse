@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login - PixelHouse</title>
+  <link rel="icon" type="image/x-icon" href="/assets/img/favicon.png" />
+  <link rel="stylesheet" href="/assets/css/main.css" />
+  <link rel="stylesheet" href="/assets/css/demo.css" />
+</head>
+<body class="main">
+  <main role="main" class="main-conteudo">
+    <div id="conteudo"></div>
+  </main>
+
+  <script src="/assets/js/store.js"></script>
+  <script src="/assets/js/app.js"></script>
+  <script>
+    /* Views/Login/Lista.cshtml — e' o que a rota "/" renderiza no original
+       (LoginController.Index devolve View("Lista")). */
+    montarLayout("Login");
+
+    const usuario = store.usuarioLogado();
+    const listagem = store.listarUsuarios();
+    let html = "";
+
+    if (usuario) {
+      html += `<header class="main-header">
+          <h2>Usuario logado: <span>${esc(usuario.Email)}</span></h2>
+        </header>
+
+        <nav class="main-nav">
+          <a class="btn-alterar" href="/login/alterar.html">Alterar dados</a>
+          <button type="button" class="btn-deslogar" id="btnDeslogar">Deslogar</button>
+        </nav>`;
+    } else {
+      html += `<nav class="main-nav">
+          <a class="btn-login" href="/login/login.html">Fazer Login</a>
+          <a class="btn-cadastrar" href="/login/cadastrar.html">Cadastrar</a>
+        </nav>`;
+    }
+
+    html += `<div class="tabela">
+        <header>
+          <h1>Listagem de usuários</h1>
+        </header>`;
+
+    listagem.forEach(function (item) {
+      html += `<div class="tabela-item">
+          <h2>
+            <b>Nome: </b><span>${esc(item.Nome)}</span>
+          </h2>
+          <div>
+            <b>Id: </b><span>${esc(item.Id)}</span>
+          </div>
+          <div>
+            <b>Data de Nascimento: </b><span>${esc(dataBr(item.DataNascimento))}</span>
+          </div>
+          <div>
+            <b>E-mail: </b><span>${esc(item.Email)}</span>
+          </div>
+        </div>`;
+    });
+
+    html += `</div>`;
+
+    document.getElementById("conteudo").innerHTML = html;
+
+    const btnDeslogar = document.getElementById("btnDeslogar");
+    if (btnDeslogar) {
+      /* LoginController.Deslogar() expira o cookie e volta para a Lista. */
+      btnDeslogar.addEventListener("click", function () {
+        store.deslogar();
+        location.reload();
+      });
+    }
+  </script>
+</body>
+</html>

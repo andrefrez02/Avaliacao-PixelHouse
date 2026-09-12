@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alterar Cadastro - PixelHouse</title>
+  <link rel="icon" type="image/x-icon" href="/assets/img/favicon.png" />
+  <link rel="stylesheet" href="/assets/css/main.css" />
+  <link rel="stylesheet" href="/assets/css/demo.css" />
+</head>
+<body class="main">
+  <main role="main" class="main-conteudo">
+    <!-- Views/Login/Alterar.cshtml -->
+    <form class="form" id="alterar">
+      <header class="form-header">
+        <h2>Alterar dados do cadastro</h2>
+      </header>
+
+      <div class="form__grupo">
+        <label for="txtNome">
+          Nome:
+        </label>
+        <input type="text" id="txtNome" name="txtNome" />
+      </div>
+
+      <div class="form__grupo">
+        <label for="txtDataNascimento">
+          Data de Nascimento:
+        </label>
+        <input type="date" id="txtDataNascimento" name="txtDataNascimento" required />
+      </div>
+
+      <div class="form__grupo">
+        <label for="txtEmail">
+          E-mail:
+        </label>
+        <!-- disabled no original: o e-mail nunca vai no update. -->
+        <input type="email" id="txtEmail" name="txtEmail" autocomplete="username" disabled draggable="false" />
+      </div>
+
+      <div class="form__grupo">
+        <label for="txtSenha">
+          Senha Atual:
+        </label>
+        <input placeholder="Digite aqui sua senha..." type="password" id="txtSenha" name="txtSenha" value="" autocomplete="current-password" required />
+      </div>
+
+      <div class="form__grupo">
+        <label for="txtNovaSenha">
+          Senha Nova:
+        </label>
+        <input placeholder="Digite novamente sua senha..." type="password" id="txtNovaSenha" name="txtNovaSenha" value="" autocomplete="new-password" required />
+      </div>
+
+      <p class="form-mensagem" id="mensagem" hidden></p>
+
+      <div class="form__grupo">
+        <button class="btn-submit" type="submit" name="btnSubmit">
+          Enviar
+        </button>
+
+        <span class="span-link">
+          Não precisa mais dos nossos serviços?
+          <a class="lnk-deletar" href="/login/login.html" id="lnkDeletar">Deletar conta</a>
+        </span>
+      </div>
+    </form>
+  </main>
+
+  <script src="/assets/js/store.js"></script>
+  <script src="/assets/js/app.js"></script>
+  <script>
+    montarLayout("Alterar Cadastro");
+
+    const usuario = exigirLogin();
+
+    if (usuario) {
+      const form = document.getElementById("alterar");
+
+      form.txtNome.value = usuario.Nome;
+      form.txtDataNascimento.value = dataIso(usuario.DataNascimento);
+      form.txtEmail.value = usuario.Email;
+
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+
+        /* LoginController.Alterar(), nas mesmas checagens e na mesma ordem.
+           Repare na segunda regra: o original so' grava quando a senha muda, ou
+           seja, nao da' para alterar so' o nome ou so' a data. */
+        const atual = store.pesquisarUsuario(usuario.Id);
+
+        if (form.txtSenha.value !== atual.Senha) {
+          mensagem("A senha atual está incorreta.");
+          return;
+        }
+
+        if (form.txtNovaSenha.value === form.txtSenha.value) {
+          mensagem("As senhas devem ser diferentes.");
+          return;
+        }
+
+        /* O original ainda tem um else com "Nenhum campo foi alterado", mas ele e'
+           inalcancavel: a essa altura a senha nova ja' e' diferente da atual. */
+        store.alterarUsuario(usuario.Id, {
+          Nome: form.txtNome.value,
+          DataNascimento: form.txtDataNascimento.value + " 00:00:00",
+          Senha: form.txtNovaSenha.value,
+        });
+
+        /* O original permanece na propria tela de Alterar (return View()). */
+        form.txtSenha.value = "";
+        form.txtNovaSenha.value = "";
+        mensagem("Dados alterados com sucesso.", true);
+      });
+
+      /* LoginController.Deletar(): apaga o usuario, expira o cookie e devolve a
+         tela de login. */
+      document.getElementById("lnkDeletar").addEventListener("click", function (e) {
+        e.preventDefault();
+
+        if (confirm("Deletar sua conta? Isso não pode ser desfeito.")) {
+          alert(store.deletarUsuario(usuario.Id));
+          store.deslogar();
+          location.href = "/login/login.html";
+        }
+      });
+    }
+  </script>
+</body>
+</html>

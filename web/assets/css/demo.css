@@ -1,0 +1,39 @@
+/* Unico CSS que nao veio do projeto original. Cobre so o que a versao estatica
+   acrescenta: o rodape com o botao de restaurar e as mensagens de erro/sucesso
+   que os controllers calculavam mas nunca exibiam. Nao altera nenhuma regra de
+   main.css nem o visual das telas originais. */
+
+.demo-rodape {
+  max-width: 1200px;
+  width: -webkit-fill-available;
+  margin-block: 30px 15px;
+  padding-top: 15px;
+  border-top: 1px solid #dbdbdb;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  align-items: center;
+  justify-content: space-between;
+  color: #555;
+  font-size: 0.9rem;
+}
+
+.form-mensagem {
+  grid-column: 1 / -1;
+  margin: 0;
+  text-align: center;
+  font-weight: bold;
+  color: #d10246;
+}
+
+.form-mensagem.ok {
+  color: #288a39;
+}
+
+.demo-contas {
+  grid-column: 1 / -1;
+  margin: 0;
+  text-align: center;
+  font-size: 0.9rem;
+  color: #555;
+}
